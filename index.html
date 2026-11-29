@@ -1,0 +1,736 @@
+<!doctype html><html lang="tr"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<title>Pelikan Kule</title>
+<meta name="description" content="Pelikan Kule · İstanbul Sarıyer · 138 konut, 32 kat. Binayı 360° döndürün, daireleri sanal turla gezin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap">
+</head>
+<body><style>
+/* Layout: the tower itself is the hero (drag-to-spin), then facts, story, an inline 360° tour, home types, contact.
+   Single dark look on purpose, matching the project's explorer. */
+:root {
+  --ink: #0b0d10;
+  --ink-2: #13161a;
+  --ink-3: #1b1f24;
+  --line: rgba(233, 220, 196, 0.12);
+  --fg: #efe8dc;
+  --muted: #a39b8e;
+  --gold: #c9a46a;
+  --gold-hi: #d8b57c;
+  --gold-soft: #e9dcc4;
+  --on-gold: #15171b;
+  --glass: rgba(14, 16, 19, 0.62);
+  --f-display: "Cormorant Garamond", "Cormorant", Georgia, "Times New Roman", serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--ink);
+  color: var(--fg);
+  font-family: var(--f-body);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+body::before {
+  content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+  z-index: 50; background: var(--ink);
+}
+a { color: inherit; }
+.wrap {
+  max-width: 1200px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--gold); margin: 0 0 14px;
+}
+.eyebrow::before { content: ""; width: 32px; height: 1px; background: currentColor; opacity: 0.6; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 500; margin: 0; text-wrap: balance; letter-spacing: 0.005em; }
+h2 { font-size: clamp(34px, 5.4vw, 60px); line-height: 1.04; }
+.tabular { font-variant-numeric: tabular-nums; }
+.btn {
+  display: inline-flex; align-items: center; gap: 9px; height: 48px; padding: 0 22px;
+  border-radius: 999px; font: 500 14px/1 var(--f-body); cursor: pointer; text-decoration: none;
+  border: 1px solid transparent; transition: background .25s, border-color .25s, transform .25s;
+}
+.btn svg { width: 17px; height: 17px; flex: none; }
+.btn-gold { background: var(--gold); color: var(--on-gold); }
+.btn-gold:hover { background: var(--gold-hi); }
+.btn-ghost { background: rgba(255,255,255,.06); color: var(--fg); border-color: rgba(255,255,255,.28); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.btn-ghost:hover { background: rgba(255,255,255,.14); }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.glass { background: var(--glass); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,.1); }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: absolute; z-index: 5; inset: 0 0 auto;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 14px);
+}
+.topbar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.brand svg { height: 30px; width: 19px; flex: none; color: var(--gold); }
+.brand span { white-space: nowrap; }
+.brand span { font-family: var(--f-display); font-size: 23px; letter-spacing: .02em; }
+.topbar a.site { font-size: 12px; color: rgba(239,232,220,.78); text-decoration: none; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; padding: 7px 13px; }
+.topbar a.site:hover { color: var(--fg); border-color: rgba(255,255,255,.4); }
+
+/* ---------- hero spin ---------- */
+.hero { position: relative; height: min(86svh, 860px); min-height: 560px; background: var(--ink); overflow: hidden; }
+.spin { position: absolute; inset: 0; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.spin.dragging { cursor: grabbing; }
+.spin canvas { display: block; width: 100%; height: 100%; }
+.hero::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(0,0,0,.45), transparent 28%),
+    linear-gradient(to top, var(--ink) 4%, rgba(11,13,16,.72) 30%, transparent 62%);
+}
+.hero-copy { position: absolute; inset: auto 0 0; z-index: 3; padding-bottom: 40px; pointer-events: none; }
+.hero-copy .wrap > * { pointer-events: auto; }
+.hero h1 { font-size: clamp(60px, 13vw, 140px); line-height: .92; }
+.hero .tag { margin: 14px 0 0; font-size: clamp(17px, 2.2vw, 21px); color: rgba(239,232,220,.82); max-width: 34ch; }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.spin-ui {
+  position: absolute; z-index: 4; right: max(16px, env(safe-area-inset-right, 0px)); top: calc(env(safe-area-inset-top, 0px) + 74px);
+  display: flex; align-items: center; gap: 8px;
+}
+.dial { display: flex; align-items: center; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 999px; font-size: 12px; color: rgba(239,232,220,.85); }
+.dial svg { width: 30px; height: 30px; }
+.icon-btn { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; color: var(--fg); cursor: pointer; }
+.icon-btn svg { width: 16px; height: 16px; }
+.hint {
+  position: absolute; z-index: 4; left: 50%; top: 42%; transform: translate(-50%, -50%);
+  display: flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px;
+  font-size: 12.5px; letter-spacing: .02em; pointer-events: none; transition: opacity .6s;
+}
+.hint svg { width: 16px; height: 16px; color: var(--gold); }
+.hint.off { opacity: 0; }
+.loadbar { position: absolute; z-index: 4; left: 0; bottom: 0; height: 2px; background: var(--gold); width: 0; transition: width .3s, opacity .6s; }
+
+/* ---------- facts ---------- */
+.facts { border-bottom: 1px solid var(--line); }
+.facts .wrap { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 28px 16px; padding-block: 44px; }
+.fact { border-left: 1px solid var(--line); padding-left: 18px; min-width: 0; }
+.fact b { display: block; font-weight: 300; font-size: clamp(26px, 3.4vw, 36px); line-height: 1.1; color: var(--gold-soft); }
+.fact span { display: block; margin-top: 8px; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+@media (max-width: 860px) { .facts .wrap { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fact:last-child { grid-column: 1 / -1; } }
+
+/* ---------- story ---------- */
+section { padding-block: clamp(72px, 10vw, 128px); }
+.story .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(36px, 6vw, 80px); align-items: center; }
+.story p.lead { color: var(--muted); max-width: 52ch; margin: 22px 0 0; font-size: 15.5px; }
+.wings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 34px; }
+.wing { border: 1px solid var(--line); border-radius: 20px; padding: 18px 18px 16px; background: var(--ink-2); }
+.wing h3 { font-size: 23px; }
+.wing p { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+.wing .h { margin-top: 14px; font-size: 30px; font-weight: 300; color: var(--gold-soft); line-height: 1; }
+.wing .h small { font-size: 12px; color: var(--muted); margin-left: 5px; letter-spacing: .04em; }
+.story figure { margin: 0; position: relative; aspect-ratio: 4 / 5; max-width: 100%; border-radius: 28px; overflow: hidden; background: var(--ink-2); }
+.story figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 26%; transform: scale(1.85); transform-origin: 50% 30%; }
+.story figcaption { position: absolute; left: 16px; bottom: 14px; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: rgba(239,232,220,.75); }
+@media (max-width: 860px) { .story .wrap { grid-template-columns: minmax(0, 1fr); } .story figure { aspect-ratio: 4 / 4.2; } }
+
+/* ---------- tour ---------- */
+.tour { padding-top: 0; }
+.tour-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 18px 30px; margin-bottom: 26px; }
+.tour-head p { margin: 0; color: var(--muted); max-width: 46ch; }
+.stage { position: relative; aspect-ratio: 16 / 8; max-width: 100%; border-radius: 28px; overflow: hidden; background: #050607; isolation: isolate; }
+@media (max-width: 700px) { .stage { aspect-ratio: 4 / 5; border-radius: 22px; } }
+.stage:fullscreen { border-radius: 0; aspect-ratio: auto; }
+.pano { position: absolute; inset: 0; touch-action: none; cursor: grab; }
+.pano.dragging { cursor: grabbing; }
+.pano canvas { display: block; width: 100%; height: 100%; }
+.veil { position: absolute; inset: 0; background: #050607; opacity: 0; pointer-events: none; transition: opacity .45s ease; z-index: 2; }
+.veil.on { opacity: 1; }
+.poster { position: absolute; inset: 0; z-index: 6; border: 0; padding: 0; margin: 0; cursor: pointer; color: var(--fg); text-align: left; background: #050607; }
+.poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.6s cubic-bezier(.22,1,.36,1); }
+.poster:hover img { transform: scale(1.04); }
+.poster::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(0,0,0,.78), rgba(0,0,0,.3) 55%, transparent); }
+.poster .pc { position: absolute; z-index: 1; inset: auto auto 0 0; padding: clamp(22px, 5vw, 56px); display: grid; gap: 14px; max-width: 520px; }
+.poster .pc strong { font-family: var(--f-display); font-weight: 500; font-size: clamp(36px, 6vw, 62px); line-height: 1; }
+.poster .pc span.t { color: rgba(239,232,220,.8); font-size: 15px; }
+.poster .btn { width: fit-content; }
+.poster[hidden] { display: none; }
+.tbar { position: absolute; z-index: 4; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px; pointer-events: none; }
+.tbar > * { pointer-events: auto; }
+.room-tag { border-radius: 16px; padding: 9px 14px; }
+.room-tag small { display: block; font-size: 9.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); }
+.room-tag b { font-weight: 500; font-size: 15px; }
+.room-tag i { font-style: normal; color: var(--muted); font-size: 13px; }
+.tright { display: flex; gap: 8px; align-items: center; }
+.chip { border-radius: 999px; padding: 6px 11px; font-size: 11px; color: rgba(239,232,220,.85); }
+@media (max-width: 560px) { .chip.sample { display: none; } }
+.hotspot {
+  position: absolute; z-index: 3; left: 0; top: 0; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: none; padding: 0;
+  color: var(--fg); cursor: pointer; font: 500 12px/1 var(--f-body);
+}
+.hotspot .ring { width: 54px; height: 54px; border-radius: 999px; display: grid; place-items: center; background: rgba(21,23,27,.55); border: 2px solid var(--gold-soft); transition: transform .25s, background .25s; }
+.hotspot .ring svg { width: 22px; height: 22px; }
+.hotspot:hover .ring { transform: scale(1.08); background: rgba(201,164,106,.4); }
+.hotspot .lbl { padding: 5px 9px; border-radius: 999px; background: var(--glass); white-space: nowrap; }
+.tdock { position: absolute; z-index: 4; inset: auto 0 0; padding: 12px; display: grid; gap: 8px; justify-items: center; background: linear-gradient(to top, rgba(0,0,0,.6), transparent); pointer-events: none; }
+.tdock > * { pointer-events: auto; }
+.rooms { display: flex; gap: 8px; overflow-x: auto; max-width: 100%; padding: 2px; scrollbar-width: none; }
+.rooms::-webkit-scrollbar { display: none; }
+.room-btn { position: relative; flex: none; width: 112px; height: 70px; border-radius: 13px; overflow: hidden; border: 1px solid rgba(255,255,255,.18); padding: 0; cursor: pointer; background: #000; color: #fff; }
+.room-btn img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
+.room-btn:hover img { transform: scale(1.06); }
+.room-btn::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.75), transparent 65%); }
+.room-btn span { position: absolute; z-index: 1; left: 9px; bottom: 6px; font-size: 11.5px; font-weight: 500; }
+.room-btn[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+@media (max-width: 560px) { .room-btn { width: 92px; height: 60px; } }
+.floors { display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 4px 4px 4px 12px; font-size: 12px; }
+.floors[hidden] { display: none; }
+.floors button { border: 0; border-radius: 999px; padding: 6px 11px; font: 500 12px/1 var(--f-body); background: transparent; color: var(--fg); cursor: pointer; }
+.floors button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); }
+.tour-note { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+.thint { position: absolute; z-index: 3; left: 50%; top: 46%; transform: translate(-50%, -50%); padding: 9px 16px; border-radius: 999px; font-size: 12.5px; display: flex; gap: 8px; align-items: center; pointer-events: none; transition: opacity .6s; }
+.thint svg { width: 16px; height: 16px; color: var(--gold); }
+.thint.off { opacity: 0; }
+.terr { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; text-align: center; padding: 24px; background: #050607; color: var(--muted); }
+.terr[hidden] { display: none; }
+
+/* ---------- homes ---------- */
+.homes .grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 40px; }
+@media (max-width: 980px) { .homes .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .homes .grid { grid-template-columns: minmax(0, 1fr); } }
+.home { border: 1px solid var(--line); border-radius: 22px; padding: 22px 20px 20px; background: var(--ink-2); display: grid; gap: 18px; min-width: 0; }
+.home .top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.home .rm { font-family: var(--f-display); font-size: 44px; line-height: 1; }
+.home .avail { font-size: 12px; color: var(--muted); }
+.home .avail b { color: var(--gold-soft); font-weight: 500; }
+.meter { height: 3px; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--gold); }
+.home dl { margin: 0; display: grid; gap: 8px; font-size: 13.5px; }
+.home dl div { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 8px; }
+.home dt { color: var(--muted); }
+.home dd { margin: 0; text-align: right; }
+
+/* ---------- contact ---------- */
+.contact { background: var(--ink-2); border-top: 1px solid var(--line); }
+.contact .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 36px 60px; align-items: end; }
+@media (max-width: 860px) { .contact .wrap { grid-template-columns: minmax(0, 1fr); } }
+.contact p { color: var(--muted); max-width: 46ch; margin: 18px 0 0; }
+.contact .box { display: grid; gap: 14px; }
+.contact .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.addr { font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.addr small { display: block; font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+footer { padding-block: 28px 34px; font-size: 12px; color: var(--muted); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-mark" viewBox="0 0 40 64"><path d="M22 62V20C22 12 25 6 31 1.5 29.5 6 28.5 10 28.5 16V62Z" fill="currentColor"/><path d="M20 62C9 59 4 50 4 40 4 31 9.5 25 15 21.5 17.5 20 19 18.5 20 16.5V62Z" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+  <symbol id="i-360" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="10" ry="4.5"/><path d="M12 7.5c-2.5 0-4.5 2-4.5 4.5"/><path d="m15 15 2.5 1.6L15 18.5"/></g></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8l4 4-4 4M6 8l-4 4 4 4M2 12h20"/></g></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z" fill="currentColor"/></symbol>
+  <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<!-- ============================== HERO: spin the tower ============================== -->
+<header class="hero" id="top">
+  <div class="topbar">
+    <div class="wrap">
+      <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-mark"/></svg><span>Pelikan Kule</span></a>
+      <a class="site" href="https://pelikan-kule.vercel.app/tr/pelikan-kule" target="_blank" rel="noopener">Tam site ↗</a>
+    </div>
+  </div>
+
+  <div class="spin" id="spin" role="img" aria-label="Pelikan Kule, 360 derece döndürülebilir bina görünümü">
+    <canvas id="spinCanvas"></canvas>
+  </div>
+  <div class="hint glass" id="spinHint"><svg><use href="#i-drag"/></svg>Binayı döndürmek için sürükleyin</div>
+  <div class="spin-ui">
+    <div class="dial glass" aria-hidden="true">
+      <svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="12" fill="none" stroke="rgba(233,220,196,.25)" stroke-width="1.5"/><line id="dialHand" x1="15" y1="15" x2="15" y2="5" stroke="#c9a46a" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="15" r="2" fill="#c9a46a"/></svg>
+      <span class="tabular" id="dialDeg">0°</span>
+    </div>
+    <button class="icon-btn glass" id="spinToggle" type="button" aria-label="Otomatik dönüşü durdur"><svg><use href="#i-pause"/></svg></button>
+  </div>
+  <div class="loadbar" id="spinLoad"></div>
+
+  <div class="hero-copy">
+    <div class="wrap">
+      <p class="eyebrow">İstanbul · Sarıyer</p>
+      <h1>Pelikan Kule</h1>
+      <p class="tag">Gökyüzüne uzanan bir siluet</p>
+      <div class="ctas">
+        <a class="btn btn-gold" href="#tur"><svg><use href="#i-360"/></svg>360° Sanal Tur</a>
+        <a class="btn btn-ghost" href="#daireler">Daire Tipleri<svg><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============================== FACTS ============================== -->
+<div class="facts">
+  <div class="wrap">
+    <div class="fact"><b class="tabular">138</b><span>Konut</span></div>
+    <div class="fact"><b class="tabular">32</b><span>Kat</span></div>
+    <div class="fact"><b class="tabular">134 m</b><span>Yükseklik</span></div>
+    <div class="fact"><b class="tabular">1+1 – 4+1</b><span>Daire Tipleri</span></div>
+    <div class="fact"><b class="tabular">8,05 Mn ₺</b><span>Başlayan Fiyatlar</span></div>
+  </div>
+</div>
+
+<!-- ============================== STORY ============================== -->
+<section class="story" id="proje">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Proje</p>
+      <h2>Dikey bir pelikan gagası</h2>
+      <p class="lead">Dikey bir pelikan gagasından ilham alan 138 konutluk ikonik kule. Gün batımına bakan kavisli Kese Kanadı kesintisiz balkonlarla sarılı; altın lamelli Gaga Kanadı 134 metrede kıvrık bir uçla gökyüzüne uzanıyor.</p>
+      <div class="wings">
+        <div class="wing">
+          <h3>Kese Kanadı</h3>
+          <p>Kavisli cephe, kesintisiz balkonlar · 78 konut</p>
+          <div class="h tabular">24<small>kat</small></div>
+        </div>
+        <div class="wing">
+          <h3>Gaga Kanadı</h3>
+          <p>Altın lameller, kıvrık uç · 60 konut</p>
+          <div class="h tabular">32<small>kat</small></div>
+        </div>
+      </div>
+    </div>
+    <figure>
+      <img src="frames/lg/018.webp" alt="Pelikan Kule cephesinden yakın görünüm" loading="lazy">
+      <figcaption>Cephe detayı · 3D model</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================== TOUR ============================== -->
+<section class="tour" id="tur">
+  <div class="wrap">
+    <div class="tour-head">
+      <div>
+        <p class="eyebrow">360° Sanal Tur</p>
+        <h2>İçeri adım atın</h2>
+      </div>
+      <p>Salonu, mutfağı, yatak odasını ve banyoyu 360° gezin. Balkondan 6., 14. ve 24. kat manzarasına bakın.</p>
+    </div>
+
+    <div class="stage" id="stage">
+      <div class="pano" id="pano" tabindex="0" aria-label="360° görüntü, ok tuşlarıyla etrafa bakın"></div>
+      <div class="veil" id="veil"></div>
+      <div id="hotspots"></div>
+      <div class="thint glass off" id="tourHint"><svg><use href="#i-drag"/></svg>Etrafa bakmak için sürükleyin</div>
+
+      <div class="tbar">
+        <div class="room-tag glass" aria-live="polite">
+          <small>A-14-02 · 3+1</small>
+          <b id="roomName">Salon</b> <i id="roomExtra"></i>
+        </div>
+        <div class="tright">
+          <span class="chip glass sample">Örnek iç mekan</span>
+          <button class="icon-btn glass" id="fsBtn" type="button" aria-label="Tam ekran"><svg><use href="#i-full"/></svg></button>
+        </div>
+      </div>
+
+      <div class="tdock">
+        <div class="floors glass" id="floors" hidden>
+          Manzara
+          <button type="button" data-floor="6" aria-pressed="false">6. kat</button>
+          <button type="button" data-floor="14" aria-pressed="true">14. kat</button>
+          <button type="button" data-floor="24" aria-pressed="false">24. kat</button>
+        </div>
+        <div class="rooms" id="rooms"></div>
+      </div>
+
+      <button class="poster" id="poster" type="button" aria-label="Sanal turu başlat">
+        <img src="tour/card.webp" alt="">
+        <span class="pc">
+          <strong>Salon, mutfak, yatak odası ve balkon</strong>
+          <span class="t">Odalar arasında okları kullanarak dolaşın.</span>
+          <span class="btn btn-gold"><svg><use href="#i-360"/></svg>Turu Başlat</span>
+        </span>
+      </button>
+      <div class="terr" id="tourErr" hidden>Bu cihaz 360° görüntüyü açamadı. Tam sitede deneyebilirsiniz: pelikan-kule.vercel.app</div>
+    </div>
+    <p class="tour-note">İç mekan görselleri temsilidir. Balkon manzarası binanın 3D modelinden ilgili kat yüksekliğinde üretilmiştir.</p>
+  </div>
+</section>
+
+<!-- ============================== HOMES ============================== -->
+<section class="homes" id="daireler">
+  <div class="wrap">
+    <p class="eyebrow">Daire Tipleri</p>
+    <h2>Her yaşama bir plan</h2>
+    <div class="grid" id="homeGrid"></div>
+  </div>
+</section>
+
+<!-- ============================== CONTACT ============================== -->
+<section class="contact" id="iletisim">
+  <div class="wrap">
+    <div>
+      <p class="eyebrow">Daireleri İnceleyin</p>
+      <h2>Size uygun daireyi birlikte seçelim</h2>
+      <p>Tüm daireleri 3D bina üzerinde, güncel fiyat ve müsaitlik bilgisiyle tam sitede görebilir, her daire için PDF broşür indirebilirsiniz.</p>
+    </div>
+    <div class="box">
+      <div class="row">
+        <a class="btn btn-gold" href="https://pelikan-kule.vercel.app/tr/pelikan-kule/explore" target="_blank" rel="noopener">3D'de Daire Seç<svg><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="https://pelikan-kule.vercel.app/tr/pelikan-kule" target="_blank" rel="noopener">Tam Site</a>
+      </div>
+      <div class="addr"><small>Satış Ofisi</small>Pelikan Kule Satış Ofisi, Sarıyer / İstanbul</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Pelikan Kule · IDA VISION</span>
+    <span>Görseller temsilidir. Fiyat ve müsaitlik 14 Kasım 2026 tarihlidir.</span>
+  </div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(() => {
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ===================== home types (snapshot 14.11.2026) ===================== */
+  const HOMES = [
+    { rooms: "1+1", n: 27, avail: 15, gmin: 51.9, gmax: 77.2, from: 8050000 },
+    { rooms: "2+1", n: 46, avail: 20, gmin: 78.5, gmax: 117.1, from: 11700000 },
+    { rooms: "3+1", n: 61, avail: 31, gmin: 118.9, gmax: 163.5, from: 17050000 },
+    { rooms: "4+1", n: 4, avail: 3, gmin: 143.2, gmax: 233.0, from: 35530000 },
+  ];
+  const nf = (v, d = 1) => new Intl.NumberFormat("tr-TR", { maximumFractionDigits: d }).format(v);
+  const mn = (v) => nf(v / 1e6, v >= 1e7 ? 1 : 2) + " Mn ₺";
+  document.getElementById("homeGrid").innerHTML = HOMES.map((h) => `
+    <article class="home">
+      <div class="top"><span class="rm">${h.rooms}</span><span class="avail tabular"><b>${h.avail}</b> / ${h.n} müsait</span></div>
+      <div class="meter" aria-hidden="true"><i style="width:${Math.round((h.avail / h.n) * 100)}%"></i></div>
+      <dl>
+        <div><dt>Brüt alan</dt><dd class="tabular">${nf(h.gmin)} – ${nf(h.gmax)} m²</dd></div>
+        <div><dt>Başlayan fiyat</dt><dd class="tabular">${mn(h.from)}</dd></div>
+      </dl>
+    </article>`).join("");
+
+  /* ===================== tower spin (72 frames, 5° apart) ===================== */
+  const N = 72;
+  const spin = document.getElementById("spin");
+  const canvas = document.getElementById("spinCanvas");
+  const ctx = canvas.getContext("2d");
+  const hint = document.getElementById("spinHint");
+  const loadBar = document.getElementById("spinLoad");
+  const dialHand = document.getElementById("dialHand");
+  const dialDeg = document.getElementById("dialDeg");
+  const toggle = document.getElementById("spinToggle");
+  const pad = (i) => String(i).padStart(3, "0");
+  const big = () => Math.max(innerWidth, innerHeight) * Math.min(devicePixelRatio || 1, 2) > 1700;
+  const size = big() ? "lg" : "sm";
+  const frames = new Array(N).fill(null);
+  let pos = 0, shown = -1, loaded = 0, auto = !reduceMotion, interacted = false;
+
+  function resize() {
+    const r = spin.getBoundingClientRect();
+    const d = Math.min(devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width * d);
+    canvas.height = Math.round(r.height * d);
+    shown = -1; draw();
+  }
+  function nearestLoaded(i) {
+    for (let k = 0; k < N; k++) {
+      const a = frames[(i + k) % N], b = frames[(i - k + N) % N];
+      if (a) return a; if (b) return b;
+    }
+    return null;
+  }
+  function draw() {
+    const idx = ((Math.round(pos) % N) + N) % N;
+    const img = frames[idx] || nearestLoaded(idx);
+    if (!img) return;
+    const key = idx + (frames[idx] ? 0 : 1000);
+    if (key === shown) return;
+    shown = key;
+    const W = canvas.width, H = canvas.height, iw = img.naturalWidth, ih = img.naturalHeight;
+    // cover, but zoom a little on tall screens so the tower fills the frame; focus slightly above centre
+    const s = Math.max(W / iw, H / ih) * (W < H ? 1.05 : 1);
+    const dw = iw * s, dh = ih * s;
+    ctx.drawImage(img, (W - dw) / 2, (H - dh) * 0.38, dw, dh);
+    const deg = idx * 5;
+    dialHand.setAttribute("transform", `rotate(${deg} 15 15)`);
+    dialDeg.textContent = deg + "°";
+  }
+  function load(i) {
+    return new Promise((res) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.onload = () => { (im.decode ? im.decode().catch(() => {}) : Promise.resolve()).then(() => { frames[i] = im; loaded++; loadBar.style.width = (loaded / N) * 100 + "%"; if (loaded === N) loadBar.style.opacity = 0; shown = -1; draw(); res(); }); };
+      im.onerror = () => res();
+      im.src = `frames/${size}/${pad(i)}.webp`;
+    });
+  }
+  (async () => {
+    await load(0);
+    const order = [];
+    for (const step of [12, 6, 3, 1]) for (let i = 0; i < N; i += step) if (!order.includes(i) && i !== 0) order.push(i);
+    const queue = order.slice();
+    const worker = async () => { while (queue.length) await load(queue.shift()); };
+    await Promise.all([worker(), worker(), worker(), worker()]);
+  })();
+
+  let last = performance.now();
+  function tick(t) {
+    const dt = Math.min(64, t - last); last = t;
+    if (auto && !dragging) { pos += dt / 120; draw(); }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  function setAuto(on) {
+    auto = on;
+    toggle.innerHTML = `<svg><use href="#i-${on ? "pause" : "play"}"/></svg>`;
+    toggle.setAttribute("aria-label", on ? "Otomatik dönüşü durdur" : "Otomatik dönüşü başlat");
+  }
+  setAuto(auto);
+  toggle.addEventListener("click", () => setAuto(!auto));
+
+  let dragging = false, sx = 0, sp = 0, pid = null, moved = false;
+  spin.addEventListener("pointerdown", (e) => {
+    dragging = true; moved = false; sx = e.clientX; sp = pos; pid = e.pointerId;
+    spin.classList.add("dragging");
+  });
+  addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== pid) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) > 4) {
+      moved = true;
+      try { spin.setPointerCapture(pid); } catch (_) {}
+      if (!interacted) { interacted = true; hint.classList.add("off"); }
+      setAuto(false);
+    }
+    if (moved) { pos = sp - dx * (N / (spin.clientWidth * 1.1)); draw(); }
+  });
+  const end = (e) => { if (e.pointerId !== pid) return; dragging = false; spin.classList.remove("dragging"); };
+  addEventListener("pointerup", end);
+  addEventListener("pointercancel", end);
+  addEventListener("keydown", (e) => {
+    if (document.activeElement && document.activeElement.closest && document.activeElement.closest(".stage")) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      const r = spin.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      setAuto(false); pos += e.key === "ArrowRight" ? 1 : -1; draw();
+    }
+  });
+  new ResizeObserver(resize).observe(spin);
+  resize();
+
+  /* ===================== 360° tour ===================== */
+  // link positions are fractions of the panorama width (0.5 = image centre), as in the main site
+  const NODES = {
+    salon:  { name: "Salon",       file: "tour/salon.webp",  start: 0.40, links: [["mutfak", 0.18], ["balkon", 0.52], ["yatak", 0.76]] },
+    mutfak: { name: "Mutfak",      file: "tour/mutfak.webp", start: 0.08, links: [["salon", 0.30], ["balkon", 0.62]] },
+    yatak:  { name: "Yatak Odası", file: "tour/yatak.webp",  start: 0.74, links: [["salon", 0.13], ["balkon", 0.58], ["banyo", 0.97]] },
+    banyo:  { name: "Banyo",       file: "tour/banyo.webp",  start: 0.50, links: [["yatak", 0.84]] },
+    balkon: { name: "Balkon",      file: null,               start: 0.50, links: [["salon", 0.00]] },
+  };
+  const ORDER = ["salon", "mutfak", "yatak", "banyo", "balkon"];
+  const VIEWS = { 6: "A-06-03", 14: "A-14-02", 24: "A-24-02" };
+  let viewFloor = 14;
+  const fileOf = (id) => id === "balkon" ? `views/${VIEWS[viewFloor]}.webp` : NODES[id].file;
+  const thumbOf = (id) => id === "balkon" ? `views/${VIEWS[viewFloor]}_th.webp` : NODES[id].file.replace(".webp", "_th.webp");
+
+  const stage = document.getElementById("stage");
+  const panoEl = document.getElementById("pano");
+  const veil = document.getElementById("veil");
+  const poster = document.getElementById("poster");
+  const hotspotsEl = document.getElementById("hotspots");
+  const roomName = document.getElementById("roomName");
+  const roomExtra = document.getElementById("roomExtra");
+  const roomsEl = document.getElementById("rooms");
+  const floorsEl = document.getElementById("floors");
+  const tourHint = document.getElementById("tourHint");
+  const tourErr = document.getElementById("tourErr");
+
+  roomsEl.innerHTML = ORDER.map((id) => `<button class="room-btn" type="button" data-room="${id}" aria-pressed="${id === "salon"}" aria-label="${NODES[id].name} odasına git"><img src="${thumbOf(id)}" alt="" loading="lazy"><span>${NODES[id].name}</span></button>`).join("");
+
+  let renderer, scene, camera, mesh, current = "salon", lon = 0, lat = -3, fov = 75, busy = false, started = false, tourInteracted = false;
+  const texCache = new Map();
+  const loader = window.THREE ? new THREE.TextureLoader() : null;
+
+  function getTex(file) {
+    if (texCache.has(file)) return texCache.get(file);
+    const p = new Promise((res, rej) => loader.load(file, (t) => {
+      t.minFilter = THREE.LinearFilter; t.generateMipmaps = false;
+      if ("encoding" in t) t.encoding = THREE.sRGBEncoding;
+      res(t);
+    }, undefined, rej));
+    texCache.set(file, p);
+    return p;
+  }
+
+  function startTour(firstRoom = "salon") {
+    if (started) return;
+    if (!window.THREE) { tourErr.hidden = false; poster.hidden = true; return; }
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+    } catch (e) { tourErr.hidden = false; poster.hidden = true; return; }
+    started = true;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    if ("outputEncoding" in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+    panoEl.appendChild(renderer.domElement);
+    scene = new THREE.Scene();
+    camera = new THREE.PerspectiveCamera(fov, 1, 1, 1100);
+    const geo = new THREE.SphereGeometry(500, 64, 40);
+    geo.scale(-1, 1, 1);
+    mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x050607 }));
+    scene.add(mesh);
+    sizeTour();
+    new ResizeObserver(sizeTour).observe(stage);
+    veil.classList.add("on");
+    poster.hidden = true;
+    go(firstRoom, true);
+    ORDER.forEach((id) => getTex(fileOf(id)).catch(() => {}));
+    requestAnimationFrame(renderLoop);
+  }
+  poster.addEventListener("click", () => startTour());
+
+  function sizeTour() {
+    if (!renderer) return;
+    const r = stage.getBoundingClientRect();
+    renderer.setSize(r.width, r.height, false);
+    renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%";
+    camera.aspect = r.width / r.height;
+    camera.fov = r.width < r.height ? Math.min(95, fov + 12) : fov;
+    camera.updateProjectionMatrix();
+  }
+
+  async function go(id, first) {
+    if (busy || (!first && id === current && id !== "balkon")) return;
+    busy = true;
+    veil.classList.add("on");
+    hotspotsEl.innerHTML = "";
+    const wait = first ? 0 : 420;
+    try {
+      const [tex] = await Promise.all([getTex(fileOf(id)), new Promise((r) => setTimeout(r, wait))]);
+      mesh.material.map = tex; mesh.material.color.set(0xffffff); mesh.material.needsUpdate = true;
+      current = id;
+      lon = NODES[id].start * 360; lat = -3;
+      buildHotspots();
+      updateLabels();
+      requestAnimationFrame(() => veil.classList.remove("on"));
+      if (!tourInteracted) setTimeout(() => !tourInteracted && tourHint.classList.remove("off"), 600);
+    } catch (e) {
+      veil.classList.remove("on");
+    }
+    busy = false;
+  }
+
+  function updateLabels() {
+    roomName.textContent = NODES[current].name;
+    roomExtra.textContent = current === "balkon" ? `· ${viewFloor}. kat seviyesinden` : "";
+    roomsEl.querySelectorAll(".room-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.room === current)));
+    floorsEl.hidden = current !== "balkon";
+    floorsEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.floor === viewFloor)));
+  }
+
+  let hs = [];
+  function buildHotspots() {
+    hs = NODES[current].links.map(([to, f]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "hotspot";
+      b.setAttribute("aria-label", `${NODES[to].name} odasına geç`);
+      b.innerHTML = `<span class="ring"><svg><use href="#i-up"/></svg></span><span class="lbl">${NODES[to].name}</span>`;
+      b.addEventListener("click", (e) => { e.stopPropagation(); go(to); });
+      hotspotsEl.appendChild(b);
+      return { el: b, lon: f * 360, lat: -16 };
+    });
+  }
+
+  const v3 = window.THREE ? new THREE.Vector3() : null;
+  const dirOf = (lonDeg, latDeg, out) => {
+    const phi = THREE.MathUtils.degToRad(90 - latDeg), th = THREE.MathUtils.degToRad(lonDeg);
+    return out.set(Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th));
+  };
+  function renderLoop() {
+    lat = Math.max(-80, Math.min(80, lat));
+    const target = dirOf(lon, lat, new THREE.Vector3());
+    camera.lookAt(target);
+    renderer.render(scene, camera);
+    const W = stage.clientWidth, H = stage.clientHeight;
+    for (const h of hs) {
+      dirOf(h.lon, h.lat, v3).multiplyScalar(400);
+      const behind = v3.clone().normalize().dot(target) < 0.15;
+      v3.project(camera);
+      if (behind || v3.z > 1) { h.el.style.visibility = "hidden"; continue; }
+      h.el.style.visibility = "visible";
+      h.el.style.transform = `translate(${(v3.x + 1) / 2 * W}px, ${(1 - v3.y) / 2 * H}px) translate(-50%, -50%)`;
+    }
+    requestAnimationFrame(renderLoop);
+  }
+
+  // drag to look, wheel / pinch to zoom
+  const pts = new Map();
+  let dsx = 0, dsy = 0, dlon = 0, dlat = 0, pinch0 = 0, fov0 = fov;
+  panoEl.addEventListener("pointerdown", (e) => {
+    if (!started) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { panoEl.setPointerCapture(e.pointerId); } catch (_) {}
+    panoEl.classList.add("dragging");
+    if (pts.size === 1) { dsx = e.clientX; dsy = e.clientY; dlon = lon; dlat = lat; }
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch0 = Math.hypot(a.x - b.x, a.y - b.y); fov0 = fov; }
+  });
+  panoEl.addEventListener("pointermove", (e) => {
+    if (!pts.has(e.pointerId)) return;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 1) {
+      const k = camera.fov / stage.clientHeight;
+      lon = dlon - (e.clientX - dsx) * k;
+      lat = dlat + (e.clientY - dsy) * k;
+      if (!tourInteracted && Math.hypot(e.clientX - dsx, e.clientY - dsy) > 6) { tourInteracted = true; tourHint.classList.add("off"); }
+    } else if (pts.size === 2) {
+      const [a, b] = [...pts.values()];
+      setFov(fov0 * pinch0 / Math.max(20, Math.hypot(a.x - b.x, a.y - b.y)));
+    }
+  });
+  const up = (e) => {
+    pts.delete(e.pointerId);
+    if (!pts.size) panoEl.classList.remove("dragging");
+    if (pts.size === 1) { const [p] = [...pts.values()]; dsx = p.x; dsy = p.y; dlon = lon; dlat = lat; }
+  };
+  panoEl.addEventListener("pointerup", up);
+  panoEl.addEventListener("pointercancel", up);
+  panoEl.addEventListener("wheel", (e) => { if (!started) return; e.preventDefault(); setFov(fov + e.deltaY * 0.04); }, { passive: false });
+  function setFov(f) { fov = Math.max(35, Math.min(90, f)); sizeTour(); }
+
+  roomsEl.addEventListener("click", (e) => {
+    const b = e.target.closest(".room-btn"); if (!b) return;
+    if (!started) { startTour(b.dataset.room); return; }
+    go(b.dataset.room);
+  });
+  floorsEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-floor]"); if (!b) return;
+    viewFloor = +b.dataset.floor;
+    const img = roomsEl.querySelector('[data-room="balkon"] img'); if (img) img.src = thumbOf("balkon");
+    go("balkon");
+  });
+  document.getElementById("fsBtn").addEventListener("click", () => {
+    const p = document.fullscreenElement ? document.exitFullscreen() : stage.requestFullscreen && stage.requestFullscreen();
+    if (p && p.catch) p.catch(() => {});
+  });
+  stage.addEventListener("keydown", (e) => {
+    if (!started) return;
+    if (e.key === "ArrowLeft") lon -= 6; else if (e.key === "ArrowRight") lon += 6;
+    else if (e.key === "ArrowUp") lat += 5; else if (e.key === "ArrowDown") lat -= 5; else return;
+    e.preventDefault();
+  });
+})();
+</script>
+
+</body></html>
